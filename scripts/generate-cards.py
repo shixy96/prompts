@@ -55,22 +55,20 @@ def validate_card(card, base_path):
 
 
 def generate_card_html(card):
-    """生成单个卡片的 HTML（使用内联样式）"""
-    return f'''<div style="position: relative; border: 1px solid #e1e4e8; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden;">
-  <a href="{card['link']}" style="text-decoration: none; color: inherit; display: block;">
-    <div style="position: relative; width: 100%; height: 200px; overflow: hidden; background: #f6f8fa;">
-      <img src="{card['image']}" alt="{card['title']}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-    </div>
-    <div style="padding: 20px;">
-      <h3 style="margin: 0 0 12px 0; font-size: 18px; font-weight: 600; color: #1f2328; line-height: 1.4;">{card['title']}</h3>
-      <p style="margin: 0; font-size: 14px; color: #656d76; line-height: 1.6;">{card['description']}</p>
-    </div>
-  </a>
-</div>'''
+    """生成单个卡片的 HTML（表格单元格版本，兼容 GitHub）"""
+    return f'''    <td width="33%" valign="top" align="center">
+      <a href="{card['link']}">
+        <img src="{card['image']}" alt="{card['title']}" width="100%">
+      </a>
+      <br>
+      <b>{card['title']}</b>
+      <br>
+      <sub>{card['description']}</sub>
+    </td>'''
 
 
 def generate_html(config):
-    """生成完整的 HTML（使用 grid 布局和内联样式）"""
+    """生成完整的 HTML（使用表格布局，兼容 GitHub）"""
     base_path = Path(__file__).parent.parent
     cards = config.get('cards', [])
 
@@ -87,8 +85,17 @@ def generate_html(config):
         print("错误：没有有效的卡片配置", file=sys.stderr)
         sys.exit(1)
 
-    # 生成所有卡片 HTML
-    cards_html = '\n\n'.join([generate_card_html(card) for card in valid_cards])
+    # 每行显示的列数（可以从配置读取，默认 3）
+    columns_per_row = config.get('styling', {}).get('columns_per_row', 3)
+
+    # 生成表格行
+    rows_html = []
+    for i in range(0, len(valid_cards), columns_per_row):
+        row_cards = valid_cards[i:i + columns_per_row]
+        cards_html = '\n'.join([generate_card_html(card) for card in row_cards])
+        rows_html.append(f'  <tr>\n{cards_html}\n  </tr>')
+
+    table_html = '\n'.join(rows_html)
 
     # 组合最终 HTML
     output = f'''## Banana 提示词快速浏览
@@ -96,11 +103,9 @@ def generate_html(config):
 <!-- 卡片数据来源：banana/cards.yaml -->
 <!-- 使用 scripts/generate-cards.py 自动生成 -->
 
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin: 32px 0; padding: 0;">
-
-{cards_html}
-
-</div>'''
+<table>
+{table_html}
+</table>'''
 
     return output
 
