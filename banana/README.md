@@ -38,6 +38,24 @@ prompts/
 - 统一的视觉风格
 - 快速更新
 
+**技术实现**：
+- 使用内联样式（inline styles）替代 CSS 类
+- 使用 CSS Grid 布局（`display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))`）
+- 移除了媒体查询和伪类（:hover、::before 等）
+
+### GitHub Markdown 限制
+
+⚠️ **重要提示**：GitHub Markdown 对某些 CSS 属性的支持有限。
+
+**本系统采用的策略**：
+- ✅ 使用内联样式（`style` 属性）
+- ✅ 使用 CSS Grid 自动填充布局（`auto-fill`）
+- ✅ 保留所有基础视觉效果（边框、圆角、阴影等）
+- ❌ 移除 `:hover` 伪类和 `::before`/`::after` 伪元素
+- ❌ 移除媒体查询（`@media`）
+
+**注意**：GitHub 可能会过滤某些 CSS 属性（如 `display: grid`），但在支持完整 HTML/CSS 的环境中（如 VS Code 预览、本地 Markdown 渲染器）可以正常显示。
+
 ---
 
 ## ➕ 如何添加新卡片
@@ -246,7 +264,7 @@ styling:
 
 ### generate-cards.py
 
-**功能**：从配置文件生成卡片 HTML 代码
+**功能**：从配置文件生成卡片 HTML 代码（使用 grid 布局和内联样式）
 
 **使用方式**：
 
@@ -264,8 +282,15 @@ python3 scripts/generate-cards.py --help
 **脚本会**：
 - 读取 `banana/cards.yaml` 配置
 - 验证文件完整性（检查图片和 Markdown 文件是否存在）
-- 生成完整的 HTML 代码（包括 CSS 样式）
+- 生成使用内联样式的 HTML 代码
+- 使用 CSS Grid 自动填充布局（`repeat(auto-fill, minmax(280px, 1fr))`）
 - 输出警告信息（如文件缺失）
+
+**技术细节**：
+- 所有样式通过 `style` 属性内联
+- 不使用 CSS 类或 `<style>` 标签
+- 使用 CSS Grid 实现响应式布局
+- 移除了伪类和媒体查询
 
 ---
 
@@ -308,6 +333,40 @@ python3 scripts/generate-cards.py --help
 ### Q: 如何调整卡片显示顺序？
 
 **A**: 修改配置文件中卡片的 `order` 字段，数字越小越靠前。也可以直接调整卡片在配置文件中的顺序。
+
+---
+
+### Q: 为什么卡片没有 hover 动画效果？
+
+**A**: 为了兼容 GitHub Markdown 的限制，我们移除了所有 `:hover` 伪类和动画效果。保留了边框、圆角、阴影等静态视觉效果。
+
+如果需要完整的动画效果，可以：
+1. 在支持完整 CSS 的环境中查看（VS Code、本地 Markdown 渲染器等）
+2. 创建独立的 GitHub Pages 页面（支持完整 CSS）
+
+---
+
+### Q: GitHub 上卡片布局显示不正确怎么办？
+
+**A**: GitHub 可能会过滤 `display: grid` 等某些 CSS 属性。如果卡片在 GitHub 上显示为垂直列表而非网格，这是预期行为。
+
+本地或其他支持完整 CSS 的环境中会正常显示为网格布局。如果需要在 GitHub 上显示网格效果，可以考虑：
+1. 使用 `<table>` 布局替代（修改生成脚本）
+2. 将卡片渲染为图片并使用图片映射
+
+---
+
+### Q: 可以自定义卡片样式吗？
+
+**A**: 可以！编辑 `scripts/generate-cards.py` 文件中的 `generate_card_html()` 函数，修改内联样式。
+
+常用的可修改样式包括：
+- 卡片边框：`border: 1px solid #e1e4e8`
+- 圆角大小：`border-radius: 12px`
+- 阴影效果：`box-shadow: 0 4px 12px rgba(0,0,0,0.08)`
+- 卡片间距：在容器的 `gap: 24px` 中调整
+- 图片高度：`height: 200px`
+- 文字颜色和大小
 
 ---
 

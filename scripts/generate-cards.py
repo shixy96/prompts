@@ -16,7 +16,6 @@ Banana 提示词卡片 HTML 生成脚本
 """
 
 import yaml
-import os
 import sys
 from pathlib import Path
 
@@ -55,152 +54,23 @@ def validate_card(card, base_path):
     return True
 
 
-def generate_css():
-    """生成卡片的 CSS 样式"""
-    return '''<style>
-:root {
-  --card-primary: #0969da;
-  --card-secondary: #8250df;
-  --card-shadow-light: rgba(0, 0, 0, 0.08);
-  --card-shadow-heavy: rgba(0, 0, 0, 0.15);
-  --card-border: #e1e4e8;
-  --card-hover-border: #0969da;
-  --text-primary: #1f2328;
-  --text-secondary: #656d76;
-  --bg-white: #ffffff;
-  --bg-surface: #f6f8fa;
-  --radius-lg: 12px;
-  --radius-md: 8px;
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-  margin: 32px 0;
-  padding: 0;
-}
-
-.prompt-card {
-  position: relative;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-white);
-  box-shadow: 0 4px 12px var(--card-shadow-light);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
-}
-
-.prompt-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--card-primary), var(--card-secondary));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1;
-}
-
-.prompt-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px var(--card-shadow-heavy);
-  border-color: var(--card-hover-border);
-}
-
-.prompt-card:hover::before {
-  opacity: 1;
-}
-
-.prompt-card a {
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
-
-.card-image-wrapper {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  overflow: hidden;
-  background: var(--bg-surface);
-}
-
-.card-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-.prompt-card:hover .card-image {
-  transform: scale(1.05);
-}
-
-.card-content {
-  padding: 20px;
-}
-
-.card-title {
-  margin: 0 0 12px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.4;
-  transition: color 0.2s ease;
-}
-
-.prompt-card:hover .card-title {
-  color: var(--card-primary);
-}
-
-.card-description {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .card-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .card-image-wrapper {
-    height: 180px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .card-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-</style>'''
-
-
 def generate_card_html(card):
-    """生成单个卡片的 HTML"""
-    return f'''<div class="prompt-card">
-  <a href="{card['link']}">
-    <div class="card-image-wrapper">
-      <img src="{card['image']}" alt="{card['title']}" class="card-image">
+    """生成单个卡片的 HTML（使用内联样式）"""
+    return f'''<div style="position: relative; border: 1px solid #e1e4e8; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden;">
+  <a href="{card['link']}" style="text-decoration: none; color: inherit; display: block;">
+    <div style="position: relative; width: 100%; height: 200px; overflow: hidden; background: #f6f8fa;">
+      <img src="{card['image']}" alt="{card['title']}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
     </div>
-    <div class="card-content">
-      <h3 class="card-title">{card['title']}</h3>
-      <p class="card-description">{card['description']}</p>
+    <div style="padding: 20px;">
+      <h3 style="margin: 0 0 12px 0; font-size: 18px; font-weight: 600; color: #1f2328; line-height: 1.4;">{card['title']}</h3>
+      <p style="margin: 0; font-size: 14px; color: #656d76; line-height: 1.6;">{card['description']}</p>
     </div>
   </a>
 </div>'''
 
 
 def generate_html(config):
-    """生成完整的 HTML"""
+    """生成完整的 HTML（使用 grid 布局和内联样式）"""
     base_path = Path(__file__).parent.parent
     cards = config.get('cards', [])
 
@@ -217,18 +87,16 @@ def generate_html(config):
         print("错误：没有有效的卡片配置", file=sys.stderr)
         sys.exit(1)
 
-    # 生成 CSS
-    css = generate_css()
-
     # 生成所有卡片 HTML
     cards_html = '\n\n'.join([generate_card_html(card) for card in valid_cards])
 
     # 组合最终 HTML
     output = f'''## Banana 提示词快速浏览
 
-{css}
+<!-- 卡片数据来源：banana/cards.yaml -->
+<!-- 使用 scripts/generate-cards.py 自动生成 -->
 
-<div class="card-grid">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin: 32px 0; padding: 0;">
 
 {cards_html}
 
