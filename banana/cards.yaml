@@ -1,0 +1,53 @@
+# Banana 提示词卡片配置文件
+# 此文件是卡片展示的唯一数据源（Single Source of Truth）
+# 添加新卡片时，只需在 cards 列表中添加一条记录即可
+
+cards:
+  - id: article-carton-image
+    title: Article Carton Image
+    description: Convert your article/content to a cartoon-style infographic
+    image: banana/images/article-carton-image.jpeg
+    link: banana/article-carton-image.md
+    order: 1
+
+  - id: city-weather-card
+    title: City Weather Card
+    description: Dynamically generate a current weather card based on a given city name
+    image: banana/images/city-weather-card.jpeg
+    link: banana/city-weather-card.md
+    order: 2
+
+  - id: compan-3d
+    title: Company 3D
+    description: Isometric Miniature Stock Scene
+    image: banana/images/compan-3d.jpeg
+    link: banana/compan-3d.md
+    order: 3
+
+  - id: content-infographic
+    title: Content Infographic
+    description: Create an infographic based on the input content
+    image: banana/images/content-infographic.jpeg
+    link: banana/content-infographic.md
+    order: 4
+
+  - id: hand-drawn-infographic-card
+    title: Hand Drawn Infographic Card
+    description: Create a hand-drawn style infographic card for a topic
+    image: banana/images/hand-drawn-infographic-card.jpeg
+    link: banana/hand-drawn-infographic-card.md
+    order: 5
+
+  - id: crayon-travel-journal-Illustration
+    title: Crayon Travel Journal Illustration
+    description: Kids' Crayon Travel Journal Illustration Prompt
+    image: banana/images/crayon-travel-journal-Illustration.jpeg
+    link: banana/crayon-travel-journal-Illustration.md
+    order: 6
+
+# 视觉样式配置（可选，用于未来扩展）
+styling:
+  grid_columns: 3          # 每行显示的卡片数量
+  card_gap: 24px           # 卡片间距
+  border_radius: 12px      # 圆角大小
+  image_height: 200px      # 卡片图片高度
